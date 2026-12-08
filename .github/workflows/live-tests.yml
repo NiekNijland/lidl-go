@@ -1,0 +1,26 @@
+name: Live Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Live Lidl (public data only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Execute the live tests
+        env:
+          LIDL_LIVE_TESTS: "1"
+        run: go test -tags live -run 'TestLive$' -count=1 -p 1 -v .
